@@ -161,9 +161,9 @@ el.addEventListener("wheel",e=>{e.preventDefault();if(mode==="focus"){stepBack()
 el.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY,t:target};drag=false;el.setPointerCapture(e.pointerId)});
 el.addEventListener("pointermove",e=>{if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!drag&&Math.hypot(dx,dy)>6){drag=true;el.classList.add("dg");if(mode==="focus")stepBack()}
 if(drag&&mode==="room"){target=down.t+(Math.abs(dx)>Math.abs(dy)?dx:dy)*(mq.matches?.0042:.0022);if(RM)cur.th=target}}
-el.classList.toggle("ov",!down&&mode==="room"&&!!pick(e))});
+const u=!down&&(mode==="focus"||mode==="room")?pick(e):null,on=mode==="focus"&&u&&u===focused;el.classList.toggle("ov",!!u);const p=$("#pill");p.style.opacity=on?1:0;if(on){p.style.left=e.clientX+"px";p.style.top=e.clientY+"px"}});
 el.addEventListener("pointerup",e=>{el.classList.remove("dg");const was=drag;down=null;drag=false;if(was||mode==="page")return;const u=pick(e);
-if(mode==="room"&&u)openPage(u.i)});
+if(mode==="room"){if(u)focusOn(u)}else if(mode==="focus"){if(u===focused)openPage(u.i);else if(u)focusOn(u);else stepBack()}});
 $("#next").onclick=()=>snap(1);$("#prev").onclick=()=>snap(-1);
 addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#drawer").classList.contains("on"))closeBag();else if(mode==="page"||mode==="list"||mode==="about")toRoom();else stepBack()}
 else if(mode==="room"||mode==="focus"){if(e.key==="ArrowRight"||e.key==="ArrowDown")snap(1);if(e.key==="ArrowLeft"||e.key==="ArrowUp")snap(-1)}});
@@ -171,7 +171,7 @@ else if(mode==="room"||mode==="focus"){if(e.key==="ArrowRight"||e.key==="ArrowDo
 function show(which){["page","list","about"].forEach(k=>$("#"+k).classList.toggle("on",k===which));$("#gui").classList.toggle("off",!!which);$("#nav").classList.toggle("solid",!!which);ren.domElement.style.opacity=which?0:1;
 document.querySelectorAll(".tg button").forEach(b=>b.classList.toggle("on",b.dataset.go===(which==="about"?"about":"room")))}
 let curPrint=0;
-function toRoom(){if(mode==="room")return;show(null);mode="room";setHint(false);target=cur.th}
+function toRoom(){if(mode==="room")return;show(null);const f=focused;mode="room";focused=null;setHint(false);if(f){target=cur.th+D();go(walkPose(target))}else target=cur.th}
 function toList(){show("list");mode="list";$("#list").scrollTop=0}
 function toAbout(){show("about");mode="about";$("#about").scrollTop=0}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-go]");if(!a)return;e.preventDefault();const g=a.dataset.go;g==="list"?toList():g==="about"?toAbout():toRoom()});
