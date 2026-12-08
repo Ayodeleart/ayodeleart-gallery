@@ -27,6 +27,7 @@ button{font:500 15px Oswald,sans-serif;letter-spacing:.1em;background:var(--acc)
 <div class="row"><div><label>Medium</label><input id="medium" placeholder="Oil on canvas"></div><div><label>Dimensions</label><input id="dims" placeholder="60 × 80 cm"></div></div>
 <label>Description</label><textarea id="desc" rows="3"></textarea>
 <button id="up">UPLOAD WORK</button><div id="msg"></div></div>
+<div class="card"><h2 style="margin:0 0 4px;font:600 22px Oswald">About the artist</h2><label>Heading</label><input id="ah"><label>Bio</label><textarea id="abio" rows="6"></textarea><label>Contact (email, Instagram, phone)</label><input id="acon"><button id="asave">SAVE ABOUT</button><div id="amsg" style="font:13px 'DM Mono',monospace;margin-top:10px"></div></div>
 <div class="card"><h2 style="margin:0 0 8px;font:600 22px Oswald">Your works</h2><div id="list"></div></div>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -39,7 +40,7 @@ async function gate(){const{data:{session}}=await sb.auth.getSession();
  $("#login").classList.add("hide");$("#out").classList.remove("hide");
  const{data}=await sb.from("gallery_admins").select("email").limit(1);
  if(!data||!data.length){$("#app").classList.add("hide");$("#login").classList.remove("hide");$("#login").insertAdjacentHTML("afterbegin",`<p class="err">${session.user.email} is not allowed here.</p>`);await sb.auth.signOut();return}
- $("#app").classList.remove("hide");load()}
+ $("#app").classList.remove("hide");load();loadAbout()}
 $("#in").onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)alert(error.message)};
 $("#out").onclick=async()=>{await sb.auth.signOut();location.reload()};
 $("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const p=$("#prev");p.src=URL.createObjectURL(f);p.style.display="block";if(!$("#title").value)$("#title").value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ")};
@@ -51,7 +52,7 @@ $("#up").onclick=async()=>{const f=$("#file").files[0],t=$("#title").value.trim(
   const url=sb.storage.from(B).getPublicUrl(path).data.publicUrl;
   const{data:mx}=await sb.from("gallery_works").select("sort_order").order("sort_order",{ascending:false}).limit(1);
   const r=await sb.from("gallery_works").insert({title:t,year:+$("#year").value||null,price:$("#price").value===""?null:+$("#price").value,medium:$("#medium").value||null,dimensions:$("#dims").value||null,description:$("#desc").value||null,image_url:url,storage_path:path,sort_order:(mx&&mx[0]?mx[0].sort_order:0)+1});
-  if(r.error)throw r.error;say("Uploaded ✓");["file","title","year","price","medium","dims","desc"].forEach(i=>$("#"+i).value="");$("#prev").style.display="none";load()}
+  if(r.error)throw r.error;say("Uploaded.");["file","title","year","price","medium","dims","desc"].forEach(i=>$("#"+i).value="");$("#prev").style.display="none";load()}
  catch(e){say(e.message||String(e),1)}$("#up").disabled=false};
 async function load(){const{data,error}=await sb.from("gallery_works").select("*").order("sort_order").order("created_at");
  if(error){$("#list").textContent=error.message;return}
@@ -62,5 +63,7 @@ async function load(){const{data,error}=await sb.from("gallery_works").select("*
    if(a==="del"){if(!confirm("Delete “"+w.title+"”?"))return;if(w.storage_path)await sb.storage.from(B).remove([w.storage_path]);await sb.from("gallery_works").delete().eq("id",w.id);load()}
    else{const i=data.indexOf(w),j=a==="up"?i-1:i+1;if(j<0||j>=data.length)return;const o=data[j];await sb.from("gallery_works").update({sort_order:o.sort_order}).eq("id",w.id);await sb.from("gallery_works").update({sort_order:w.sort_order}).eq("id",o.id);if(o.sort_order===w.sort_order){await sb.from("gallery_works").update({sort_order:i+(a==="up"?-1:1)}).eq("id",w.id)}load()}};
   $("#list").appendChild(d)})}
+async function loadAbout(){const{data}=await sb.from("gallery_about").select("*").eq("id",1).maybeSingle();if(data){$("#ah").value=data.heading;$("#abio").value=data.bio;$("#acon").value=data.contact}}
+$("#asave").onclick=async()=>{const r=await sb.from("gallery_about").upsert({id:1,heading:$("#ah").value||"About the artist",bio:$("#abio").value,contact:$("#acon").value,updated_at:new Date().toISOString()});$("#amsg").textContent=r.error?r.error.message:"Saved."};
 gate();
 </script></body></html>
