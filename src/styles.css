@@ -3,4 +3,5 @@
 @import "./legacy.css" layer(legacy);
 @import "tailwindcss/utilities.css" layer(utilities);
 @custom-variant dark (&:where(.dark, .dark *));
-:root{--glass-surface:#ffffff}
+:root{--glass-surface:#FDF3E8}
+html:is(:not([data-view]),[data-view="room"]) .btab span.z-20{color:#fff}

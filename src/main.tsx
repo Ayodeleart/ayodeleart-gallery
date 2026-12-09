@@ -21,10 +21,12 @@ function useG<T>(name: string, initial: T) {
 
 const Tabs = () => {
   const view = useG('view', 'room')
+  useEffect(() => { document.documentElement.dataset.view = view }, [view])
   return (
     <GlassTabs
       aria-label="Sections"
       size="lg"
+      highlightClassName={view === 'room' ? 'bg-white/25' : 'bg-black/10'}
       value={view === 'about' ? 'about' : 'room'}
       onValueChange={(v: string) => api.go(v)}
       options={[
@@ -37,15 +39,15 @@ const Tabs = () => {
 
 const Arrows = () => (
   <>
-    <GlassButton size="lg" aria-label="Previous" className="w-12 px-0!" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} onClick={() => api.prev()} />
-    <GlassButton size="lg" aria-label="Next" className="w-12 px-0!" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} onClick={() => api.next()} />
+    <GlassButton tint={0} size="lg" aria-label="Previous" className="w-12 px-0!" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} onClick={() => api.prev()} />
+    <GlassButton tint={0} size="lg" aria-label="Next" className="w-12 px-0!" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} onClick={() => api.next()} />
   </>
 )
 
 const Cart = () => {
   const n = useG('cart', 0)
   return (
-    <GlassButton size="sm" aria-label="Cart" icon={<HugeiconsIcon icon={ShoppingCart01Icon} />} onClick={() => api.openBag()}>
+    <GlassButton tint={0} size="sm" aria-label="Cart" icon={<HugeiconsIcon icon={ShoppingCart01Icon} />} onClick={() => api.openBag()}>
       {n > 0 ? n : null}
     </GlassButton>
   )
@@ -55,14 +57,14 @@ const Back = () => {
   const view = useG('view', 'room')
   if (view === 'room') return null
   return (
-    <GlassButton size="sm" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} onClick={() => api.go('room')}>
+    <GlassButton tint={0} size="sm" icon={<HugeiconsIcon icon={ArrowLeft02Icon} />} onClick={() => api.go('room')}>
       Back
     </GlassButton>
   )
 }
 
 const Ent = () => (
-  <GlassButton size="md" iconPosition="end" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} onClick={() => api.go('list')}>
+  <GlassButton tint={0} size="md" className="text-white" iconPosition="end" icon={<HugeiconsIcon icon={ArrowRight02Icon} />} onClick={() => api.go('list')}>
     View all works
   </GlassButton>
 )
@@ -91,7 +93,7 @@ const Add = () => {
   )
 }
 
-const Close = () => <GlassButton size="sm" aria-label="Close cart" className="w-8 px-0!" icon={<HugeiconsIcon icon={Cancel01Icon} />} onClick={() => api.closeBag()} />
+const Close = () => <GlassButton tint={0} size="sm" aria-label="Close cart" className="w-8 px-0!" icon={<HugeiconsIcon icon={Cancel01Icon} />} onClick={() => api.closeBag()} />
 
 const Checkout = () => (
   <GlassButton size="lg" material="tinted" className="w-full bg-neutral-900 text-white" onClick={() => { api.closeBag(); api.go('about') }}>
