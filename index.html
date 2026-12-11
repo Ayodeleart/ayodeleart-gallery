@@ -6,27 +6,27 @@
 <title>ayodeleart</title>
 <meta name="description" content="ayodeleart: walk the gallery of the artist Ayodele.">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
-<meta name="theme-color" content="#7b2d2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ayodeleart">
+<meta name="theme-color" content="#140f0c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ayodeleart">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/hall.css">
 </head>
 <body>
 <canvas id="gl"></canvas>
-<div class="loader" id="loader"><span class="brand">ayodeleart</span></div>
-<header><a class="brand logo" href="#" id="home">ayodeleart</a><nav><button id="aboutBtn">About</button></nav></header>
+<div class="loader" id="loader"><div class="serif logo">ayodeleart</div></div>
+<header><a class="serif logo" href="#" id="home">ayodeleart</a><nav><button id="aboutBtn">About</button></nav></header>
 <section class="hero" id="hero">
-  <p class="kick">The gallery of Ayodele</p>
-  <h1 class="brand">ayodeleart</h1>
-  <p class="sub">Scroll to walk the hall. Stop at any piece to look closer.</p>
+  <h1 class="serif">The gallery<br>of Ayodele</h1>
+  <p id="sub">Every piece hangs on its own wall. Scroll to walk the corridor.</p>
   <button class="btn" id="enter">Begin the walk</button>
 </section>
 <div class="card" id="card">
-  <div class="row"><h2 id="cName"></h2><span class="price" id="cPrice"></span></div>
+  <div class="row"><h2 class="serif" id="cName"></h2><div class="price" id="cPrice"></div></div>
   <p class="meta" id="cMeta"></p>
+  <div class="row"><a class="add" id="enq">Enquire</a><button class="more" id="more">Details</button></div>
   <p class="desc" id="cDesc"></p>
-  <div class="row"><a class="add" id="enq">Enquire about this piece</a><button class="more" id="more">Details</button></div>
 </div>
 <div class="about" id="about"><div class="panel">
-  <h2 class="brand" id="ah">About</h2><p id="abio"></p><p id="acon"></p>
+  <h2 class="serif" id="ah">About</h2><p id="abio"></p><p id="acon"></p>
   <button class="more" id="aboutClose">Back to the hall</button>
 </div></div>
 <div class="scroll" id="scroll"></div>
