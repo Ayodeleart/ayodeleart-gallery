@@ -1,29 +1,36 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>ayodeleart</title>
-<meta name="description" content="ayodeleart: a 3D art gallery by the artist Ayodele.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#FFFFFF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ayodeleart">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="preload" href="/fonts/SedgwickAveDisplay.ttf" as="font" type="font/ttf" crossorigin>
-</head><body>
-
-<header class="nav" id="nav"><div id="r-back"></div><a class="logo" href="#" data-go="room">ayodeleart</a><a class="lk" href="#" data-go="room">Gallery</a><a class="lk" href="#" data-go="list">Works</a><a class="lk" href="#" data-go="about">About</a><div class="rg"><div id="r-cart"></div></div></header>
-<main id="gallery"><div id="veil"></div></main>
-<div class="gui" id="gui">
-<div class="arrows" id="r-arrows"></div>
-<div class="hint"><span class="m"><span id="h1">Scroll or drag to walk round</span></span><span class="m"><span id="h2">Click a painting to see its details</span></span></div>
-<div class="cap"><span class="m kick"><span>THE GALLERY OF AYODELE</span></span><h1 class="m"><span>ayodeleart</span></h1><div class="ent" id="r-ent"></div></div></div>
-<div id="r-tabs" class="btab"></div>
-<div class="opill" id="pill">OPEN THE PRINT</div>
-<section class="sec" id="page"><div class="pg"><div class="lc"><div><div class="img" id="pimg"></div></div></div>
-<div class="rc" id="rc"><h2 class="ti" id="pt"></h2><div class="ar2" id="pa"></div><div class="ds" id="pd"></div><div class="pr" id="pp"></div><div class="tx" id="pm"></div><div class="og" id="r-frame"></div>
-<div class="buy"><div class="qt"><button id="qm">−</button><span id="qv">1</span><button id="qp">+</button></div><div class="addw" id="r-add"></div></div><div class="acc" id="acc"></div></div>
-<div class="band" id="band"><h3 class="bt">More works</h3><div class="cards" id="bc"></div></div></div></section>
-<section class="sec" id="list"><div class="lt"><h2>ALL WORKS</h2><div class="cards" id="lc2"></div></div></section>
-<section class="sec" id="about"><div class="ab2"><h2 id="ah">About the artist</h2><p id="abio"></p><p id="acon"></p></div></section>
-<aside class="drawer" id="drawer"><div class="dh"><span>Your cart</span><div id="r-dx"></div></div><div class="items" id="items"></div><div class="ft"><div><span>Subtotal</span><span id="sub">$ 0.00</span></div><div id="r-co"></div></div></aside>
-<script type="module" src="/src/main.tsx"></script>
-<script src="https://portfolio-zeta-ochre-19.vercel.app/raven-showcase.js" async></script>
-</body></html>
+<title>ayodeleart</title>
+<meta name="description" content="ayodeleart: walk the gallery of the artist Ayodele.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="theme-color" content="#7b2d2a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ayodeleart">
+<link rel="stylesheet" href="/src/hall.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="loader" id="loader"><span class="brand">ayodeleart</span></div>
+<header><a class="brand logo" href="#" id="home">ayodeleart</a><nav><button id="aboutBtn">About</button></nav></header>
+<section class="hero" id="hero">
+  <p class="kick">The gallery of Ayodele</p>
+  <h1 class="brand">ayodeleart</h1>
+  <p class="sub">Scroll to walk the hall. Stop at any piece to look closer.</p>
+  <button class="btn" id="enter">Begin the walk</button>
+</section>
+<div class="card" id="card">
+  <div class="row"><h2 id="cName"></h2><span class="price" id="cPrice"></span></div>
+  <p class="meta" id="cMeta"></p>
+  <p class="desc" id="cDesc"></p>
+  <div class="row"><a class="add" id="enq">Enquire about this piece</a><button class="more" id="more">Details</button></div>
+</div>
+<div class="about" id="about"><div class="panel">
+  <h2 class="brand" id="ah">About</h2><p id="abio"></p><p id="acon"></p>
+  <button class="more" id="aboutClose">Back to the hall</button>
+</div></div>
+<div class="scroll" id="scroll"></div>
+<script type="module" src="/src/hall.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js")</script>
+</body>
+</html>
