@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
 const SB='https://lvjatrpupssmpftutkzt.supabase.co',KEY='sb_publishable_bBRcgMMq0uGGNdJTrdxdyQ_oOY9y6_s'
 const $=id=>document.getElementById(id)
 const get=async q=>{try{const r=await fetch(`${SB}/rest/v1/${q}`,{headers:{apikey:KEY}});const d=await r.json();return Array.isArray(d)?d:[]}catch(e){return[]}}
@@ -7,12 +8,13 @@ R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.toneMapping=THREE.ACESFilmicTo
 const S=new THREE.Scene();S.background=new THREE.Color(0x140c09);S.fog=new THREE.Fog(0x140c09,9,46)
 const cam=new THREE.PerspectiveCamera(50,1,.1,100),TAN=Math.tan(THREE.MathUtils.degToRad(25))
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o})
-S.add(new THREE.HemisphereLight(0x8a6a50,0x120806,.55))
+S.add(new THREE.HemisphereLight(0xd9b892,0x2a160e,1.25))
+const ENV=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture
 const W=3,GAP=8,FY=2.3,RAD=5.6
 let works=[],K=[]
 function room(L){
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(14,L+30),M(0x2a1b14,{roughness:.6}));floor.rotation.x=-Math.PI/2;floor.position.z=-L/2;S.add(floor)
-  const wall=new THREE.Mesh(new THREE.PlaneGeometry(L+30,7),M(0x8f7458));wall.rotation.y=-Math.PI/2;wall.position.set(W,3.5,-L/2);S.add(wall)
+  const wall=new THREE.Mesh(new THREE.PlaneGeometry(L+30,7),M(0xa88a6b));wall.rotation.y=-Math.PI/2;wall.position.set(W,3.5,-L/2);S.add(wall)
   const led=new THREE.Mesh(new THREE.BoxGeometry(.06,.05,L+30),new THREE.MeshBasicMaterial({color:0xffe2b0}));led.position.set(W-.05,RAD,-L/2);S.add(led)
   const tg=new THREE.TorusGeometry(RAD,.22,8,40,Math.PI/2),gg=new THREE.TorusGeometry(RAD-.24,.03,6,40,Math.PI/2.2),rib=M(0x3a120a),glow=new THREE.MeshBasicMaterial({color:0xffd9a0})
   const n=Math.ceil((L+10)/3.2),ti=new THREE.InstancedMesh(tg,rib,n),gi=new THREE.InstancedMesh(gg,glow,n),o=new THREE.Object3D()
@@ -20,34 +22,48 @@ function room(L){
   S.add(ti,gi)
 }
 /* three real spotlights follow the visitor and light the nearest works; the art itself is shown unlit and untouched */
-const spots=[0,1,2].map(()=>{const l=new THREE.SpotLight(0xfff0dc,14,11,.5,.55,1.3);S.add(l,l.target);return l})
+const spots=[0,1,2].map(()=>{const l=new THREE.SpotLight(0xfff2e0,34,12,.55,.5,1.2);S.add(l,l.target);return l})
 let litAt=-9
 function light(n){n=Math.max(0,Math.min(n,works.length-1));if(n===litAt||!works.length)return;litAt=n
-  spots.forEach((l,k)=>{const i=Math.min(Math.max(n-1+k,0),works.length-1),z=-6-i*GAP,top=FY+(works[i]._h||1.6)/2;l.position.set(W-1.7,5.4,z);l.target.position.set(W,FY,z);l.intensity=i===n-1+k?14:0})}
+  spots.forEach((l,k)=>{const i=Math.min(Math.max(n-1+k,0),works.length-1),z=-6-i*GAP,top=FY+(works[i]._h||1.6)/2;l.position.set(W-1.7,5.4,z);l.target.position.set(W,FY,z);l.intensity=i===n-1+k?34:0})}
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,40,0,64,64,64);g.addColorStop(0,'rgba(255,220,170,.9)');g.addColorStop(1,'rgba(255,220,170,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
-const frameM=M(0xd8cbb8),lipM=M(0x6b5644),matM=M(0xf5efe6,{roughness:1}),seat=M(0xcbb79c),base=M(0x1c120d),gt=glowTex()
-const brass=M(0xb08d57,{metalness:.8,roughness:.35}),bulbM=new THREE.MeshBasicMaterial({color:0xfff4dc})
-const seatG=new THREE.BoxGeometry(.7,.2,2.6),baseG=new THREE.BoxGeometry(.6,.45,2.4),armG=new THREE.CylinderGeometry(.015,.015,.32,8),hoodG=new THREE.CylinderGeometry(.06,.07,1,16,1,false),bulbG=new THREE.BoxGeometry(.012,.02,.9)
+const seat=M(0xcbb79c),base=M(0x1c120d),gt=glowTex()
+const brass=M(0xb08d57,{metalness:.8,roughness:.35,envMap:ENV}),bulbM=new THREE.MeshBasicMaterial({color:0xfff4dc})
+const seatG=new THREE.BoxGeometry(.7,.2,2.6),baseG=new THREE.BoxGeometry(.6,.45,2.4),hoodG=new THREE.CylinderGeometry(.05,.065,1,16),armG=new THREE.CylinderGeometry(.012,.012,.3,8)
+const FR={
+  gold:{rings:[[.2,.05,.035,new THREE.MeshStandardMaterial({color:0xc99a3c,metalness:1,roughness:.32,envMap:ENV,envMapIntensity:1.3})],[.05,.09,.012,new THREE.MeshStandardMaterial({color:0xe2bf6a,metalness:1,roughness:.22,envMap:ENV,envMapIntensity:1.4})]]},
+  black:{rings:[[.055,.07,.006,new THREE.MeshStandardMaterial({color:0x121212,roughness:.45,envMap:ENV,envMapIntensity:.4})]]},
+  oak:{rings:[[.05,.07,.006,new THREE.MeshStandardMaterial({color:0xd4b487,roughness:.7,envMap:ENV,envMapIntensity:.5})]]}
+}
+function ring(w,h,t,depth,bv,mat){
+  const o=new THREE.Shape();o.moveTo(-w/2-t,-h/2-t);o.lineTo(w/2+t,-h/2-t);o.lineTo(w/2+t,h/2+t);o.lineTo(-w/2-t,h/2+t);o.lineTo(-w/2-t,-h/2-t)
+  const hw=w/2+bv,hh=h/2+bv,hole=new THREE.Path();hole.moveTo(-hw,-hh);hole.lineTo(-hw,hh);hole.lineTo(hw,hh);hole.lineTo(hw,-hh);hole.lineTo(-hw,-hh);o.holes.push(hole)
+  return new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth,bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:1}),mat)
+}
+function shadowTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.filter='blur(10px)';x.fillStyle='rgba(0,0,0,.75)';x.fillRect(26,26,76,76);return new THREE.CanvasTexture(c)}
+const sht=shadowTex()
 function hang(w,i,tex){
   const ar=tex?tex.image.width/tex.image.height:.75
-  let h=1.2,iw=h*ar;if(iw>1){iw=1;h=iw/ar}
-  const z=-6-i*GAP,g=new THREE.Group()
-  g.add(new THREE.Mesh(new THREE.BoxGeometry(iw+.44,h+.44,.12),frameM))
-  g.add(new THREE.Mesh(new THREE.BoxGeometry(iw+.3,h+.3,.13),lipM))
-  const mt=new THREE.Mesh(new THREE.PlaneGeometry(iw+.26,h+.26),matM);mt.position.z=.07;g.add(mt)
-  const a=new THREE.Mesh(new THREE.PlaneGeometry(iw,h),tex?new THREE.MeshBasicMaterial({map:tex,toneMapped:false,fog:false}):M(0x4a3a30));a.position.z=.075;g.add(a)
-  const top=h/2+.22,hw=Math.max(iw*.7,.5)
-  ;[-1,1].forEach(sd=>{const ar_=new THREE.Mesh(armG,brass);ar_.rotation.x=Math.PI/2.6;ar_.position.set(sd*hw*.4,top+.1,.14);g.add(ar_)})
-  const hood=new THREE.Mesh(hoodG,brass);hood.scale.set(1,hw,1);hood.rotation.z=Math.PI/2;hood.position.set(0,top+.2,.3);g.add(hood)
-  const bulb=new THREE.Mesh(bulbG,bulbM);bulb.scale.z=1;bulb.rotation.y=Math.PI/2;bulb.scale.x=1;bulb.position.set(0,top+.14,.3);bulb.scale.set(1,1,hw/.9);g.add(bulb)
-  g.position.set(W-.08,FY,z);g.rotation.y=-Math.PI/2;S.add(g)
-  const gl=new THREE.Mesh(new THREE.PlaneGeometry(hw*3.2,h+1.6),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.set(W-.02,FY+.15,z);gl.rotation.y=-Math.PI/2;S.add(gl)
+  let h=1.4,iw=h*ar;if(iw>1.2){iw=1.2;h=iw/ar}
+  const st=FR[w.frame]||FR[['gold','black','oak'][i%3]],z=-6-i*GAP,g=new THREE.Group()
+  let pad=0;st.rings.forEach(([t,d,bv,m])=>{pad=Math.max(pad,t+bv)})
+  /* the artwork sits at its exact proportions; frame rings start right at its edge, nothing cropped, no mat */
+  let inner=0;[...st.rings].reverse().forEach(([t,d,bv,m])=>{const r=ring(iw+inner*2,h+inner*2,t,d,bv,m);g.add(r);inner+=t})
+  const a=new THREE.Mesh(new THREE.PlaneGeometry(iw,h),tex?new THREE.MeshBasicMaterial({map:tex,toneMapped:false,fog:false}):M(0x4a3a30));a.position.z=.004;g.add(a)
+  const fw=iw+inner*2,fh=h+inner*2
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(fw*1.35,fh*1.3),new THREE.MeshBasicMaterial({map:sht,transparent:true,opacity:.6,depthWrite:false}));sh.position.set(.06,-.08,-.03);g.add(sh)
+  const top=fh/2+.06,lw=Math.max(fw*.55,.45)
+  ;[-1,1].forEach(sd=>{const m=new THREE.Mesh(armG,brass);m.rotation.x=-Math.PI/3;m.position.set(sd*lw*.35,top+.13,.12);g.add(m)})
+  const hood=new THREE.Mesh(hoodG,brass);hood.scale.set(1,lw,1);hood.rotation.z=Math.PI/2;hood.position.set(0,top+.26,.26);g.add(hood)
+  const bulb=new THREE.Mesh(new THREE.BoxGeometry(lw*.92,.018,.02),bulbM);bulb.position.set(0,top+.21,.27);g.add(bulb)
+  g.position.set(W-.04,FY,z);g.rotation.y=-Math.PI/2;S.add(g)
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(fw*2.6,fh+1.8),new THREE.MeshBasicMaterial({map:gt,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.set(W-.02,FY+.2,z);gl.rotation.y=-Math.PI/2;S.add(gl)
   const s=new THREE.Mesh(seatG,seat);s.position.set(W-1.2,.55,z+.3);const b=new THREE.Mesh(baseG,base);b.position.set(W-1.2,.23,z+.3);S.add(s,b)
-  w._h=h+.44;w._w=iw+.44
+  w._h=fh+.6;w._w=fw
 }
 function keys(){
   const asp=innerWidth/innerHeight
-  K=[{p:[-.4,1.7,6],l:[1.2,1.8,-30]}].concat(works.map((w,i)=>{const z=-6-i*GAP,d=Math.min(4.2,Math.max((w._h+.5)/(.55*2*TAN),w._w/(.8*2*TAN*asp)));return{p:[W-d,FY,z+.15],l:[W,FY-d*.14,z]}}))
+  K=[{p:[-.4,1.7,6],l:[1.2,1.8,-30]}].concat(works.map((w,i)=>{const z=-6-i*GAP,d=Math.min(5,Math.max(w._h/(.5*2*TAN),w._w/(.74*2*TAN*asp))),cy=FY+.15-.3*d*TAN;return{p:[W-d,cy,z],l:[W,cy,z]}}))
   $('scroll').style.height=`${Math.max(K.length,2)*110}svh`
 }
 const v=(a,b,t)=>a.map((x,j)=>x+(b[j]-x)*t),ease=t=>t*t*(3-2*t)
@@ -69,7 +85,7 @@ let contact=''
 function fill(i){
   cur=i;const w=works[i]
   $('cName').textContent=w.title||'Untitled'
-  $('cPrice').textContent=w.price?(/^\d/.test(String(w.price))?'₦'+Number(w.price).toLocaleString():w.price):''
+  $('cPrice').textContent=w.price?(/^\d/.test(String(w.price))?'$'+Number(w.price).toLocaleString():w.price):''
   $('cMeta').textContent=[w.artist||'Ayodele',w.year,w.medium,w.dimensions].filter(Boolean).join(', ')
   $('cDesc').textContent=w.description||'';$('cDesc').classList.remove('on')
   const mail=(contact.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]
